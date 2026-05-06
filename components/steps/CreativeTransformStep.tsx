@@ -415,10 +415,16 @@ export default function CreativeTransformStep({
     } else if (isFromScratch && hasSelectedTopic) {
       epTitle = "准备生成初稿"; epDesc = "观复会基于已选内容角度，生成适合传播的基础文案。"; epBadge = "就绪";
       epPrimary = { label: "开始成稿", onClick: () => onRun?.() };
-      epSecondary = { label: "编辑要求", onClick: () => {} };
+      epSecondary = { label: "编辑要求", onClick: () => {
+        const container = document.querySelector('.space-y-4 > div:first-child');
+        (container as HTMLElement)?.scrollIntoView?.({ behavior: 'smooth' });
+      }};
     } else if (!isFromScratch && !hasUserDraft) {
       epTitle = "等待原始文案"; epDesc = "粘贴已有文案后，观复会帮你优化表达结构，让内容更适合传播。"; epBadge = "待输入";
-      epPrimary = { label: "编辑信息", onClick: () => {} };
+      epPrimary = { label: "编辑信息", onClick: () => {
+        const container = document.querySelector('.space-y-4 > div:first-child');
+        (container as HTMLElement)?.scrollIntoView?.({ behavior: 'smooth' });
+      }};
       epSecondary = { label: "加载示例数据", onClick: () => onInputsSaved?.((ctx) => ({
         ...ctx,
         contentTask: { ...ctx.contentTask, userDraft: "买二手房签合同的时候，大家一定要小心看清楚几个关键条款。首先，交付标准很重要..." },
@@ -426,11 +432,31 @@ export default function CreativeTransformStep({
     } else if (!isFromScratch && hasUserDraft) {
       epTitle = "准备优化原稿"; epDesc = "观复会基于当前原文、保留观点和修改要求，生成优化后的内容表达。"; epBadge = "就绪";
       epPrimary = { label: "开始优化", onClick: () => onRun?.() };
-      epSecondary = { label: "编辑信息", onClick: () => {} };
+      epSecondary = { label: "编辑信息", onClick: () => {
+        const container = document.querySelector('.space-y-4 > div:first-child');
+        (container as HTMLElement)?.scrollIntoView?.({ behavior: 'smooth' });
+      }};
     }
 
     return (
       <div className="space-y-4">
+        {/* Input panel — always visible in pre-generation */}
+        <UserInputPanel
+          items={creativeInputItems}
+          showAssetUploadPlaceholder
+          editable={!!onInputsSaved}
+          showDirtyBadge={showDirtyBadge}
+          onSave={onInputsSaved ? handleItemsSaved : undefined}
+          sourceBadge={sourceBadge}
+          sourceNote={sourceNote}
+          onLoadExample={() => onInputsSaved?.((ctx) => ({
+            ...ctx,
+            contentTask: {
+              ...ctx.contentTask,
+              userDraft: "买二手房签合同的时候，大家一定要小心看清楚几个关键条款。首先，交付标准很重要，要写清楚交房时房子是什么样的。其次，违约责任也要注意，万一出问题怎么办。还有税费谁承担、户口迁出时间这些都要写进去。最重要的是，合同里如果有'按现状交付'这几个字，一定要问清楚是什么意思。",
+            },
+          }))}
+        />
         <EmptyActionPanel
           badge={epBadge}
           icon={<svg className="h-6 w-6 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>}
