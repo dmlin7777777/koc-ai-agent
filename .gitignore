@@ -39,3 +39,31 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local artifacts
+_lint_*.txt
+_tsc_result.txt
+artifact_*.md
+lint_check*.txt
+lint_result.txt
+lint_final.txt
+lint_out*.txt
+lint_output.txt
+tsc_check.txt
+*.pdf
+step*-snap.yaml
+run_lint.ps1
+
+# test screenshots
+test-step*.png
+ui-step*.png
+
+# LLM config local overrides
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# playwright / browser automation
+.playwright-cli/
+
