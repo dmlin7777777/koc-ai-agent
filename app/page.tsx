@@ -243,7 +243,7 @@ export default function Home() {
   const runModuleWithReveal = useCallback(
     async (subId: NavSubId) => {
       // 允许 ready / error / done 重新运行；running 不可重复触发
-      const runnableStatuses: (ModuleRunStatus | undefined)[] = ["ready", "error", "done", undefined];
+      const runnableStatuses: ModuleRunStatus[] = ["ready", "error", "done"];
       if (!runnableStatuses.includes(moduleRunStatus[subId])) {
         return;
       }
@@ -418,8 +418,18 @@ export default function Home() {
       if (!context) return;
       const updated = updater(context);
       setContext(updated);
-      setModuleRunStatus((prev) => ({ ...prev, [subId]: "ready" }));
-      setDirtyModules((prev) => ({ ...prev, [subId]: true }));
+      setModuleRunStatus((prev) => {
+        const statusReady = "ready" as ModuleRunStatus;
+        const next: Record<string, ModuleRunStatus> = { ...prev, [subId]: statusReady };
+        // 级联：画像完成后，定位自动就绪
+        if (subId === "profile") next["positioning"] = statusReady;
+        return next;
+      });
+      setDirtyModules((prev) => {
+        const next = { ...prev, [subId]: true };
+        if (subId === "profile") next["positioning"] = true;
+        return next;
+      });
     },
     [context]
   );
