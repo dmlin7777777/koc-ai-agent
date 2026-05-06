@@ -243,7 +243,7 @@ export default function Home() {
   const runModuleWithReveal = useCallback(
     async (subId: NavSubId) => {
       // 允许 ready / error / done 重新运行；running 不可重复触发
-      const runnableStatuses: ModuleRunStatus[] = ["ready", "error", "done"];
+      const runnableStatuses: (ModuleRunStatus | undefined)[] = ["ready", "error", "done", undefined];
       if (!runnableStatuses.includes(moduleRunStatus[subId])) {
         return;
       }
