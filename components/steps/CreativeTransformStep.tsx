@@ -8,6 +8,7 @@ import type { UserInputItem } from "@/components/workspace/UserInputPanel";
 import RevisionBox from "@/components/revision/RevisionBox";
 import RevisionMemoryPanel from "@/components/revision/RevisionMemoryPanel";
 import AgentWorkStatusPanel from "@/components/workspace/AgentWorkStatusPanel";
+import EmptyActionPanel from "@/components/workspace/EmptyActionPanel";
 import StrategyTrace from "@/components/workspace/StrategyTrace";
 import UserInputPanel from "@/components/workspace/UserInputPanel";
 import AssetRoleCard from "@/components/cards/AssetRoleCard";
@@ -32,6 +33,8 @@ type CreativeTransformStepProps = {
   onGenerateScript?: () => Promise<void> | void;
   isGeneratingScript?: boolean;
   onNavigateToScript?: () => void;
+  onNavigateToTopic?: () => void;
+  onDraftModeChange?: (mode: "from-scratch" | "optimize-draft") => void;
   /** Guardrail 一键采纳后更新 context */
   onGuardrailFix?: (updatedContext: KOCContext) => void;
   /** 用户选择成稿版本回调 */
@@ -200,6 +203,8 @@ export default function CreativeTransformStep({
   onGenerateScript,
   isGeneratingScript,
   onNavigateToScript,
+  onNavigateToTopic,
+  onDraftModeChange,
   onGuardrailFix,
   onSelectVersion,
   shouldRevealResult = true,
@@ -392,36 +397,47 @@ export default function CreativeTransformStep({
         },
       ];
 
-  // Phase 11.6: 阶段性揭示 — 先展示 UserInputPanel（输入依据），再展示 AgentWorkStatusPanel
+  // Phase 11.6: 阶段性揭示 — 统一使用 EmptyActionPanel
   if (!shouldRevealResult) {
+    /** 生成前空状态配置 */
+    const isFromScratch = draftMode === "from-scratch";
+    const hasSelectedTopic = !!context.contentTask?.selectedTopic;
+    const hasUserDraft = !!(context.contentTask?.userDraft || context.contentTask?.originalDraft);
+
+    let epTitle = ""; let epDesc = ""; let epBadge = "";
+    let epPrimary = { label: "", onClick: () => {} };
+    let epSecondary: { label: string; onClick: () => void } | undefined;
+
+    if (isFromScratch && !hasSelectedTopic) {
+      epTitle = "等待内容切入"; epDesc = "先在内容切入中选择一个内容角度，观复才能基于该角度生成初稿。"; epBadge = "等待内容切入";
+      epPrimary = { label: "去内容切入", onClick: () => onNavigateToTopic?.() };
+      epSecondary = { label: "切换到原稿优化", onClick: () => onDraftModeChange?.("optimize-draft") };
+    } else if (isFromScratch && hasSelectedTopic) {
+      epTitle = "准备生成初稿"; epDesc = "观复会基于已选内容角度，生成适合传播的基础文案。"; epBadge = "就绪";
+      epPrimary = { label: "开始成稿", onClick: () => onRun?.() };
+      epSecondary = { label: "编辑要求", onClick: () => {} };
+    } else if (!isFromScratch && !hasUserDraft) {
+      epTitle = "等待原始文案"; epDesc = "粘贴已有文案后，观复会帮你优化表达结构，让内容更适合传播。"; epBadge = "待输入";
+      epPrimary = { label: "编辑信息", onClick: () => {} };
+      epSecondary = { label: "加载示例数据", onClick: () => onInputsSaved?.((ctx) => ({
+        ...ctx,
+        contentTask: { ...ctx.contentTask, userDraft: "买二手房签合同的时候，大家一定要小心看清楚几个关键条款。首先，交付标准很重要..." },
+      })) };
+    } else if (!isFromScratch && hasUserDraft) {
+      epTitle = "准备优化原稿"; epDesc = "观复会基于当前原文、保留观点和修改要求，生成优化后的内容表达。"; epBadge = "就绪";
+      epPrimary = { label: "开始优化", onClick: () => onRun?.() };
+      epSecondary = { label: "编辑信息", onClick: () => {} };
+    }
+
     return (
-      <div className="space-y-6">
-        <UserInputPanel
-          items={creativeInputItems}
-          showAssetUploadPlaceholder
-          editable={!!onInputsSaved}
-          showDirtyBadge={showDirtyBadge}
-          onSave={onInputsSaved ? handleItemsSaved : undefined}
-          sourceBadge={sourceBadge}
-          sourceNote={sourceNote}
-          onLoadExample={() => onInputsSaved?.((ctx) => ({
-            ...ctx,
-            contentTask: {
-              ...ctx.contentTask,
-              userDraft: "买二手房签合同的时候，大家一定要小心看清楚几个关键条款。首先，交付标准很重要，要写清楚交房时房子是什么样的。其次，违约责任也要注意，万一出问题怎么办。还有税费谁承担、户口迁出时间这些都要写进去。最重要的是，合同里如果有'按现状交付'这几个字，一定要问清楚是什么意思。",
-            },
-          }))}
-        />
-        <AgentWorkStatusPanel
-          status={moduleStatus}
-          config={{
-            taskTitle: actionCardConfig.title,
-            taskDescription: actionCardConfig.description,
-            runningSteps: workStatusConfig?.runningSteps ?? [],
-            completedOutputs: [],
-            actionButtonLabel: workStatusConfig?.actionButtonLabel ?? actionCardConfig.button,
-          }}
-          onRunAction={hasRewriteInput ? onRun : undefined}
+      <div className="space-y-4">
+        <EmptyActionPanel
+          badge={epBadge}
+          icon={<svg className="h-6 w-6 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>}
+          title={epTitle}
+          description={epDesc}
+          primaryAction={epPrimary}
+          secondaryAction={epSecondary}
         />
       </div>
     );

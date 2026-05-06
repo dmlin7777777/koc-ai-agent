@@ -9,6 +9,7 @@ import RevisionMemoryPanel from "@/components/revision/RevisionMemoryPanel";
 import AgentWorkStatusPanel from "@/components/workspace/AgentWorkStatusPanel";
 import StrategyTrace from "@/components/workspace/StrategyTrace";
 import UserInputPanel from "@/components/workspace/UserInputPanel";
+import EmptyActionPanel from "@/components/workspace/EmptyActionPanel";
 import { getRevisionMemoryForModule } from "@/lib/revision/getRevisionMemoryForModule";
 import { hasTopicMemory, selectTopicMemoryForPrompt } from "@/lib/memory/selectRelevantMemory";
 import { detectTopicInputIntent } from "@/lib/modules/topicInputIntent";
@@ -219,41 +220,19 @@ export default function TopicStep({
           }))}
         />
 
-        {/* 空状态卡片 */}
-        <div className="rounded-xl border-2 border-dashed border-zinc-200 bg-zinc-50 p-8 text-center dark:border-zinc-700 dark:bg-zinc-900">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800">
-            <svg className="h-6 w-6 text-zinc-400 dark:text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-            </svg>
-          </div>
-          <h3 className="text-base font-semibold text-zinc-600 dark:text-zinc-300">等待内容切入</h3>
-          <p className="mt-2 text-sm text-zinc-400 dark:text-zinc-500">
-            填写灵感原点或加载示例数据后，观复会帮你拆解可发布的内容角度。
-          </p>
-          <div className="mt-4 flex justify-center gap-3">
-            <button
-              type="button"
-              onClick={onRun}
-              disabled={!onRun}
-              className="rounded-lg bg-[#0052D9] px-4 py-2 text-sm font-medium text-white shadow-[0_4px_12px_rgba(0,82,217,0.16)] transition-colors hover:bg-[#0047C3] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              开始拆解
-            </button>
-            <button
-              type="button"
-              onClick={() => onInputsSaved?.((ctx) => ({
-                ...ctx,
-                contentTask: {
-                  ...ctx.contentTask,
-                  selectedTopic: "买二手房，合同里这四个字一定要看清",
-                },
-              }))}
-              className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
-            >
-              加载示例数据
-            </button>
-          </div>
-        </div>
+        <EmptyActionPanel
+          badge="待输入"
+          icon={<svg className="h-6 w-6 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>}
+          title="等待内容切入"
+          description="填写灵感原点或加载示例数据后，观复会帮你拆解可发布的内容角度。"
+          primaryAction={{ label: "编辑输入", onClick: () => {
+            // Focus on the input panel
+          }}}
+          secondaryAction={{ label: "加载示例数据", onClick: () => onInputsSaved?.((ctx) => ({
+            ...ctx,
+            contentTask: { ...ctx.contentTask, selectedTopic: "买二手房，合同里这四个字一定要看清" },
+          })) }}
+        />
       </div>
     );
   }

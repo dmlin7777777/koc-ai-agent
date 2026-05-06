@@ -274,7 +274,7 @@ export default function ContentHub(props: ContentHubProps) {
                 <ModuleCard
                   step="topic" label="内容切入"
                   subtitle="基于定位与灵感，拆解适合发布的内容角度。"
-                  status={context ? topicStatusToModuleRunStatus(deriveTopicStatus(context, moduleRunStatus["topic"] === "running")) : "ready"}
+                  status={context ? topicStatusToModuleRunStatus(deriveTopicStatus(context, moduleRunStatus["topic"] === "running")) : "waitingForUser"}
                 >
                   <TopicStep
                     context={context} runMode={runMode}
@@ -308,7 +308,7 @@ export default function ContentHub(props: ContentHubProps) {
                       const hasDiagnostics = (context?.generatedContent?.beforeDiagnostics?.length ?? 0) > 0;
                       return hasVersions && hasDiagnostics ? "done" as const : "ready" as const;
                     }
-                    return moduleRunStatus["rewrite"] ?? "ready";
+                    return moduleRunStatus["rewrite"] ?? "waitingForUser";
                   })()}
                 >
                   <CreativeTransformWithMode
@@ -319,6 +319,7 @@ export default function ContentHub(props: ContentHubProps) {
                     onGenerateCreative={onGenerateCreative} isGeneratingCreative={isGeneratingCreative}
                     onGenerateScript={onGenerateScript} isGeneratingScript={isGeneratingScript}
                     onNavigateToScript={() => setActiveTab("script")}
+                    onNavigateToTopic={() => setActiveTab("topic")}
                     onGuardrailFix={onGuardrailFix} onSelectVersion={onSelectRewrittenVersion}
                     shouldRevealResult={moduleRunStatus["rewrite"] === "done"}
                     onRun={() => onRun("rewrite")} moduleStatus={moduleRunStatus["rewrite"]}
@@ -344,7 +345,7 @@ export default function ContentHub(props: ContentHubProps) {
                       const hasScript = !!(context?.generatedContent?.scriptBlueprint?.hook);
                       return hasScript ? "done" as const : "ready" as const;
                     }
-                    return moduleRunStatus["script"] ?? "ready";
+                    return moduleRunStatus["script"] ?? "waitingForUser";
                   })()}
                 >
                   <ScriptBlueprintStep
@@ -378,7 +379,7 @@ export default function ContentHub(props: ContentHubProps) {
                       const hasPublish = !!(context?.publishPlan?.publishWindow || context?.publishPlan?.titleSuggestion);
                       return hasPublish ? "done" as const : "ready" as const;
                     }
-                    return moduleRunStatus["publishing"] ?? "ready";
+                    return moduleRunStatus["publishing"] ?? "waitingForUser";
                   })()}
                 >
                   <PublishStrategyStep
@@ -404,7 +405,7 @@ export default function ContentHub(props: ContentHubProps) {
                   step="feedback" label="成长反馈"
                   subtitle="收集发布后反馈，驱动策略记忆沉淀。"
                   status={(() => {
-                    const baseStatus = dirtyModules["feedback"] && moduleRunStatus["feedback"] === "ready" ? "ready" : moduleRunStatus["feedback"] ?? "ready";
+                    const baseStatus = dirtyModules["feedback"] && moduleRunStatus["feedback"] === "ready" ? "ready" : moduleRunStatus["feedback"] ?? "waitingForUser";
                     if (baseStatus === "done") {
                       const activeItem = context ? getActiveContent(context) : null;
                       const hasFeedback = !!(activeItem?.feedbackRecord?.summary);
@@ -623,6 +624,7 @@ function CreativeTransformWithMode({
   onGenerateScript?: () => Promise<void> | void;
   isGeneratingScript?: boolean;
   onNavigateToScript?: () => void;
+  onNavigateToTopic?: () => void;
   onGuardrailFix?: (updatedContext: KOCContext) => void;
   onSelectVersion?: (versionId: string) => void;
   shouldRevealResult?: boolean;
@@ -663,6 +665,7 @@ function CreativeTransformWithMode({
       )}
       <CreativeTransformStep
         draftMode={draftMode}
+        onDraftModeChange={onDraftModeChange}
         {...rest}
       />
     </div>
